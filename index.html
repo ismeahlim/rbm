@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>r/BandMaid Breakfast Reader (2015–2026)</title>
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>r/BandMaid Breakfast Reader</h1>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <a href="insights.html" class="btn-secondary">📊 Insights &amp; Eras</a>
+        <span id="status-badge" class="badge">Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="filters-panel" aria-label="Post filters">
+      <div class="search-row">
+        <input type="text" id="title-filter" placeholder="Filter by title or u/username..." />
+        <select id="year-filter" aria-label="Filter by year">
+          <option value="">All Years (2015–2026)</option>
+        </select>
+        <select id="sort-filter" aria-label="Sort posts">
+          <option value="score">Sort: Highest Score</option>
+          <option value="comments">Sort: Most Comments</option>
+          <option value="newest">Sort: Newest First</option>
+          <option value="oldest">Sort: Oldest First</option>
+        </select>
+        <button type="button" id="clear-filters" class="btn-secondary">Reset</button>
+      </div>
+
+      <details class="tag-drawer">
+        <summary>Filter by Members &amp; Topics</summary>
+        <div class="tag-groups">
+          <div>
+            <h4>Members</h4>
+            <div id="member-tags" class="chip-group"></div>
+          </div>
+          <div>
+            <h4>Topics</h4>
+            <div id="topic-tags" class="chip-group"></div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="feed-header">
+      <span id="results-count">0 threads</span>
+      <button type="button" id="reshuffle-btn" class="btn-secondary hidden">↻ Shuffle Again</button>
+    </section>
+
+    <section id="post-list" class="post-list" aria-live="polite"></section>
+
+    <div class="pagination">
+      <button type="button" id="load-more-btn" class="btn-primary hidden">Load More Posts</button>
+    </div>
+  </main>
+
+  <div id="thread-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-toolbar">
+        <button type="button" id="close-modal-btn" class="btn-secondary">← Back</button>
+        <div class="modal-actions">
+          <a id="open-reddit-btn" href="#" target="_blank" rel="noopener" class="btn-secondary">Open on Reddit ↗</a>
+          <button type="button" id="copy-gemini-btn" class="btn-gemini">✨ Copy &amp; Open in Gemini</button>
+        </div>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status">Copied thread prompt! Opening Gemini...</div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

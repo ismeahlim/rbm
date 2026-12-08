@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>r/BandMaid Insights &amp; Discography Timeline (2015–2026)</title>
+  <link rel="stylesheet" href="index.css" />
+  <link rel="stylesheet" href="insights.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>r/BandMaid Insights &amp; Timeline</h1>
+      <div class="nav-group">
+        <a href="index.html" class="btn-secondary">☕ Breakfast Feed</a>
+        <span id="status-badge" class="badge">Loading shards...</span>
+      </div>
+    </div>
+    <nav class="breakfast-modes" aria-label="Insights views">
+      <button type="button" class="mode-btn active" data-tab="timeline">📈 Era Timeline</button>
+      <button type="button" class="mode-btn" data-tab="members">🎸 Member Spotlights</button>
+      <button type="button" class="mode-btn" data-tab="hof">🏆 Hall of Fame</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: ACTIVITY TIMELINE & DISCOGRAPHY ERAS -->
+    <section id="tab-timeline" class="tab-panel">
+      <div class="filters-panel">
+        <h2 class="section-title">Subreddit Activity Spikes &amp; Discography Eras</h2>
+        <p class="muted-sub">Tap any monthly bar, Album/EP era, or Single release window below.</p>
+        <div id="spike-chart" class="spike-chart" aria-label="Monthly post volume chart"></div>
+
+        <div class="disco-section">
+          <h4 class="disco-label">💿 Album &amp; EP Eras (Full Era Range)</h4>
+          <div id="era-pills" class="chip-group era-row"></div>
+        </div>
+
+        <div class="disco-section" style="margin-top: 12px;">
+          <h4 class="disco-label">🎵 Single Releases (±14 Days Window)</h4>
+          <div id="single-pills" class="chip-group era-row"></div>
+        </div>
+      </div>
+
+      <div class="feed-header">
+        <span id="timeline-label">Select an era, single, or spike bar</span>
+      </div>
+      <div id="timeline-posts" class="post-list"></div>
+    </section>
+
+    <!-- TAB 2: MEMBER SPOTLIGHTS -->
+    <section id="tab-members" class="tab-panel hidden">
+      <div class="filters-panel">
+        <h2 class="section-title">Member Dossiers</h2>
+        <p class="muted-sub">Curated top threads, gear breakdowns, and translated interviews per member.</p>
+        <div id="spotlight-selector" class="chip-group"></div>
+      </div>
+      <div id="member-dashboard"></div>
+    </section>
+
+    <!-- TAB 3: COMMUNITY HALL OF FAME -->
+    <section id="tab-hof" class="tab-panel hidden">
+      <div class="hof-grid">
+        <div class="filters-panel">
+          <h2 class="section-title">🌐 Top Translators &amp; Archivists</h2>
+          <p class="muted-sub">Contributors with the highest-rated Translation / Interview threads.</p>
+          <div id="hof-translators" class="leaderboard-list"></div>
+        </div>
+        <div class="filters-panel">
+          <h2 class="section-title">🔥 Most Debated Threads</h2>
+          <p class="muted-sub">Highest comment-to-upvote ratio discussions in subreddit history.</p>
+          <div id="hof-debated" class="leaderboard-list"></div>
+        </div>
+      </div>
+      <div class="filters-panel">
+        <h2 class="section-title">👑 Top Community Contributors (All-Time Karma)</h2>
+        <div id="hof-contributors" class="leaderboard-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Thread Reader Modal -->
+  <div id="thread-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-toolbar">
+        <button type="button" id="close-modal-btn" class="btn-secondary">← Back</button>
+        <div class="modal-actions">
+          <a id="open-reddit-btn" href="#" target="_blank" rel="noopener" class="btn-secondary">Open on Reddit ↗</a>
+          <button type="button" id="copy-gemini-btn" class="btn-gemini">✨ Copy &amp; Open in Gemini</button>
+        </div>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status">Copied thread prompt! Opening Gemini...</div>
+
+  <script type="module" src="insights.js"></script>
+</body>
+</html>
