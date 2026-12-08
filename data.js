@@ -1,7 +1,6 @@
-export const SHARD_FILES = [
-  "bandmaid_dataset_part_01.json",
-  "bandmaid_dataset_part_02.json"
-];
+export const DATASET_VERSION = "2026-12-07-v2";
+const SHARD_PREFIX = "bandmaid_dataset_part_";
+const MAX_SHARDS = 6;
 
 export const MEMBERS = ["Miku", "Saiki", "Kanami", "MISA", "Akane"];
 
@@ -20,34 +19,49 @@ const STORE_NAME = "json_shards";
 
 function openDB() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
+    const req = indexedDB.open(DB_NAME, 2);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (db.objectStoreNames.contains(STORE_NAME)) {
+        db.deleteObjectStore(STORE_NAME);
+      }
+      db.createObjectStore(STORE_NAME);
+    };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
 }
 
-async function loadShard(filename) {
+async function fetchOrCacheShard(filename) {
+  const cacheKey = `${DATASET_VERSION}:${filename}`;
   try {
     const db = await openDB();
     const cached = await new Promise((res) => {
       const tx = db.transaction(STORE_NAME, "readonly");
-      const req = tx.objectStore(STORE_NAME).get(filename);
+      const req = tx.objectStore(STORE_NAME).get(cacheKey);
       req.onsuccess = () => res(req.result);
       req.onerror = () => res(null);
     });
     if (cached) return cached;
-  } catch (e) { /* Fallback to network */ }
+  } catch (e) {}
 
   const resp = await fetch(filename);
-  if (!resp.ok) throw new Error(`Failed to fetch ${filename}`);
+  if (resp.status === 404) return null;
+  if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${filename}`);
+
+  // Stop cleanly if a dev server returns index.html instead of a 404 for missing shards
+  const contentType = resp.headers.get("content-type") || "";
+  if (!contentType.includes("application/json") && !contentType.includes("text/plain")) {
+    return null;
+  }
+
   const data = await resp.json();
 
   try {
     const db = await openDB();
     const tx = db.transaction(STORE_NAME, "readwrite");
-    tx.objectStore(STORE_NAME).put(data, filename);
-  } catch (e) { /* Ignore storage quota limits */ }
+    tx.objectStore(STORE_NAME).put(data, cacheKey);
+  } catch (e) {}
 
   return data;
 }
@@ -64,9 +78,14 @@ function enrichPost(p) {
 
 export async function loadAllShards(onProgress) {
   const results = [];
-  for (let i = 0; i < SHARD_FILES.length; i++) {
-    if (onProgress) onProgress(i + 1, SHARD_FILES.length);
-    const shard = await loadShard(SHARD_FILES[i]);
+  for (let i = 1; i <= MAX_SHARDS; i++) {
+    const filename = `${SHARD_PREFIX}${String(i).padStart(2, "0")}.json`;
+    if (onProgress) onProgress(i);
+    const shard = await fetchOrCacheShard(filename);
+    if (shard === null) {
+      if (i === 1) throw new Error("No dataset shards found.");
+      break;
+    }
     for (let j = 0; j < shard.length; j++) {
       results.push(enrichPost(shard[j]));
     }

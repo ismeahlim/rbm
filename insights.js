@@ -150,8 +150,8 @@ async function init() {
   try {
     const [{ eras, singles }, allPosts] = await Promise.all([
       loadDiscography(),
-      loadAllShards((cur, tot) => {
-        badge.textContent = `Loading shard ${cur}/${tot}...`;
+      loadAllShards((cur) => {
+        badge.textContent = `Loading shard ${cur}...`;
       })
     ]);
     badge.textContent = formatStatusBadge(allPosts);

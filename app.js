@@ -393,8 +393,8 @@ async function init() {
 
   const badge = document.getElementById("status-badge");
   try {
-    allPosts = await loadAllShards((current, total) => {
-      badge.textContent = `Loading shard ${current}/${total}...`;
+    allPosts = await loadAllShards((current) => {
+      badge.textContent =  `Loading shard ${current}...`;
     });
     badge.textContent = formatStatusBadge(allPosts);
     populateYears();
@@ -404,6 +404,7 @@ async function init() {
     badge.textContent = "Load error";
     document.getElementById("post-list").innerHTML 
         = '<div class="empty-state"> Could not load dataset JSON files. Serve this folder over HTTP (e.g. <code>python -m http.server 8000</code> or GitHub Pages). </div>';
+    document.getElementById("post-list").innerHTML = err
   }
 }
 init();
