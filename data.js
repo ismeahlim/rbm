@@ -93,6 +93,19 @@ export async function loadAllShards(onProgress) {
   return results;
 }
 
+export async function loadReaderIndex() {
+  return await fetchOrCacheShard("reader_index.json");
+}
+
+export async function loadPostFromShard(shardNum, indexInShard) {
+  const filename = `${SHARD_PREFIX}${String(shardNum).padStart(2, "0")}.json`;
+  const shard = await fetchOrCacheShard(filename);
+  if (!shard || !shard[indexInShard]) {
+    throw new Error(`Post not found in ${filename} at index ${indexInShard}`);
+  }
+  return enrichPost(shard[indexInShard]);
+}
+
 // --- Dynamic URL Builders (Constructed in UI from IDs & Usernames) ---
 export function buildUserUrl(author) {
   if (!author || author === "[deleted]" || author === "[removed]") return null;
